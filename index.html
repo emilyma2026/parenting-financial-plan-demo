@@ -1,0 +1,1787 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小招成长金管家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ─── tokens (v2 system) ─── */
+:root{
+  --red:#C81432; --red-d:#9F1027; --red-l:#FFF0F3; --red-m:#FADADF;
+  --ink:#14181F; --ink2:#3D4450; --ink3:#6B7280; --ink4:#9CA3AF;
+  --bg:#EEF0F5; --surface:#FFFFFF; --border:#E4E7EE;
+  --green:#0D9368; --green-l:#E6F7F2;
+  --amber:#B45309; --amber-l:#FEF3C7;
+  --blue:#1D4ED8; --blue-l:#EFF6FF;
+  --r-sm:10px; --r-md:16px; --r-lg:20px; --r-pill:999px;
+  --sh-sm:0 1px 4px rgba(20,24,31,.07);
+  --sh-md:0 4px 16px rgba(20,24,31,.09);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC",system-ui,sans-serif;
+  background:#CBD0DC;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:32px 16px 48px;
+}
+button,input{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ─── phone shell (v2 style) ─── */
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--bg);
+  border-radius:54px;
+  box-shadow:
+    0 0 0 2px #555,
+    0 0 0 10px #1C1C1E,
+    0 0 0 12px #3A3A3C,
+    0 40px 80px rgba(0,0,0,.45);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ─── status bar (v2 red) ─── */
+.statusbar{
+  height:50px;
+  background:var(--red);
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  padding:0 28px 10px;
+  flex-shrink:0;
+}
+.statusbar-time{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.statusbar-right{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-size:12px;font-weight:600}
+
+/* ─── screen area ─── */
+.screen{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding-bottom:76px;
+}
+.screen::-webkit-scrollbar{display:none}
+
+/* ─── pages ─── */
+.page{display:none}
+.page.on{display:block}
+
+/* ─── bottom nav (v2 style) ─── */
+.nav{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:76px;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:14px;
+  z-index:99;
+}
+.nav-btn{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  color:var(--ink4);
+  font-size:10px;
+  font-weight:500;
+  position:relative;
+  transition:color .18s;
+}
+.nav-btn.on{color:var(--red)}
+.nav-btn svg{width:22px;height:22px;stroke-width:1.7}
+.nav-dot{
+  position:absolute;top:6px;right:calc(50% - 15px);
+  width:17px;height:17px;
+  background:var(--red);border-radius:50%;
+  border:1.5px solid var(--surface);
+  color:#fff;font-size:9px;font-weight:800;
+  display:grid;place-items:center;
+}
+
+/* ─── hero ─── */
+.hero{
+  background:linear-gradient(145deg,#C81432 0%,#7A0E22 100%);
+  padding:16px 20px 24px;
+  position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;width:240px;height:240px;background:rgba(255,255,255,.06);border-radius:50%;right:-60px;top:-80px;pointer-events:none}
+.hero::after{content:'';position:absolute;width:140px;height:140px;background:rgba(255,255,255,.04);border-radius:50%;left:-30px;bottom:-50px;pointer-events:none}
+
+/* hero row */
+.hero-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hero-avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.3);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.hero-name{flex:1}
+.hero-name strong{display:block;color:#fff;font-size:15px;font-weight:700}
+.hero-name span{color:rgba(255,255,255,.65);font-size:11px}
+.hero-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.9);font-size:11px;font-weight:600;padding:4px 10px;border-radius:var(--r-pill)}
+button.hero-chip{cursor:pointer}
+button.hero-chip:active{transform:scale(.98)}
+
+/* hero metrics */
+.hero-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.m-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:10px 12px}
+.m-label{color:rgba(255,255,255,.6);font-size:10px;margin-bottom:3px}
+.m-value{color:#fff;font-size:22px;font-weight:900;line-height:1;letter-spacing:-1px}
+.m-sub{color:rgba(255,255,255,.55);font-size:9px;margin-top:2px;line-height:1.4}
+
+/* ai greeting */
+.ai-greet{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r-md);padding:10px 14px;margin-top:10px;
+}
+.ai-greet-lbl{color:rgba(255,255,255,.7);font-size:10px;font-weight:700;display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.ai-greet-lbl::before{content:'✦';font-size:9px}
+.ai-greet-text{color:rgba(255,255,255,.92);font-size:12px;line-height:1.6}
+.home-timeline{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-md);padding:12px 14px;margin-top:10px;cursor:pointer}
+.home-timeline:active{transform:scale(.995)}
+.home-tl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.home-tl-title{font-size:12px;font-weight:800;color:#fff}
+.home-tl-more{font-size:10px;font-weight:700;color:rgba(255,255,255,.76)}
+.home-tl-current{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:8px}
+.home-tl-current strong{display:block;color:#fff;font-size:16px;font-weight:900;line-height:1}
+.home-tl-current span{display:block;color:rgba(255,255,255,.68);font-size:10px;margin-top:4px}
+.home-tl-remain{font-size:10px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-pill);padding:4px 9px;white-space:nowrap}
+.home-tl-axis{position:relative;height:44px;margin:2px 0 8px}
+.home-tl-line{position:absolute;left:18px;right:18px;top:22px;height:5px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.home-tl-fill{height:100%;width:38.9%;background:#fff;border-radius:999px}
+.home-tl-points{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:center}
+.home-tl-node{justify-self:center;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.65);background:rgba(255,255,255,.16)}
+.home-tl-node.done{background:rgba(255,255,255,.88);color:var(--red)}
+.home-tl-node.cur{width:38px;height:38px;background:#fff;color:var(--red);box-shadow:0 0 0 6px rgba(255,255,255,.16)}
+.home-tl-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.home-tl-stage{font-size:9px;line-height:1.45;color:rgba(255,255,255,.66);text-align:center}
+.home-tl-stage strong{display:block;font-size:10px;color:#fff;margin-bottom:2px}
+.home-tl-stage.cur strong{color:#fff}
+.home-tl-focus{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.home-tl-focus span{font-size:9px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-pill);padding:4px 7px}
+.home-tl-ai{font-size:10px;line-height:1.55;color:rgba(255,255,255,.76);margin-top:8px}
+
+/* ─── content pad ─── */
+.pad{padding:12px 14px;display:grid;gap:10px}
+
+/* ─── card ─── */
+.card{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh-sm);overflow:hidden}
+.card-body{padding:14px 16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.card-title{font-size:13px;font-weight:700;color:var(--ink)}
+.card-more{font-size:11px;color:var(--ink4)}
+
+/* ─── tags ─── */
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-pill);font-size:10px;font-weight:700;white-space:nowrap}
+.tag.g{background:var(--green-l);color:#065F46}
+.tag.a{background:var(--amber-l);color:#92400E}
+.tag.b{background:var(--blue-l);color:#1E40AF}
+.tag.r{background:var(--red-l);color:var(--red-d)}
+.tag.n{background:#F3F4F6;color:#374151}
+
+/* ─── insight card ─── */
+.insight{background:var(--surface);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--sh-sm)}
+.insight-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.insight-name{font-size:12px;font-weight:700;color:var(--ink)}
+.insight-body{font-size:11px;color:var(--ink2);line-height:1.65}
+.insight-link{display:inline-flex;align-items:center;gap:3px;color:var(--red);font-size:11px;font-weight:700;margin-top:6px;background:none;border:none;padding:0}
+
+/* ─── todo list ─── */
+.todo-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.todo-item:last-child{border-bottom:none;padding-bottom:0}
+.todo-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.todo-info{flex:1;min-width:0}
+.todo-title{font-size:12px;font-weight:700;color:var(--ink)}
+.todo-sub{font-size:10px;color:var(--ink4);margin-top:2px}
+.todo-arrow{color:var(--ink4);font-size:16px;flex-shrink:0}
+.todo-urgent{width:6px;height:6px;background:var(--red);border-radius:50%;flex-shrink:0}
+
+/* ─── profile bars ─── */
+.pb-item{display:grid;grid-template-columns:60px 1fr 32px;align-items:center;gap:8px;margin-bottom:8px}
+.pb-item:last-child{margin-bottom:0}
+.pb-label{font-size:11px;color:var(--ink3)}
+.pb-track{height:5px;background:#F0F1F4;border-radius:var(--r-pill);overflow:hidden}
+.pb-fill{height:100%;border-radius:inherit}
+.pb-val{font-size:10px;font-weight:700;text-align:right}
+
+/* ─── ai bubble ─── */
+.ai-bubble{background:linear-gradient(135deg,#FFF5F7,#F5F7FF);border:1px solid #EDD0D6;border-radius:var(--r-md);padding:12px 14px}
+.ai-lbl{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--red);margin-bottom:5px}
+.ai-lbl::before{content:'✦';font-size:9px}
+.ai-text{font-size:11px;color:var(--ink2);line-height:1.65}
+
+/* ─── handoff banner (module linkage) ─── */
+.handoff{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1.5px solid var(--red-m);
+  border-radius:var(--r-md);padding:12px 14px;
+  cursor:pointer;transition:border-color .15s;
+}
+.handoff:hover{border-color:var(--red)}
+.handoff-icon{font-size:20px;flex-shrink:0}
+.handoff-info{flex:1;min-width:0}
+.handoff-title{font-size:12px;font-weight:700;color:var(--red)}
+.handoff-sub{font-size:10px;color:var(--ink4);margin-top:2px}
+.handoff-arrow{color:var(--red);font-size:18px;flex-shrink:0}
+
+/* ─── section sticky head ─── */
+.sec-head{background:var(--bg);padding:12px 14px 0;position:sticky;top:0;z-index:9}
+.sec-title{font-size:16px;font-weight:900;color:var(--ink);letter-spacing:-.3px}
+.sec-sub{font-size:10px;color:var(--ink4);margin-top:2px}
+
+/* ─── plan pills ─── */
+.plan-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:10px}
+.plan-pills::-webkit-scrollbar{display:none}
+.ppill{display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:var(--r-pill);border:1.5px solid var(--border);background:var(--surface);font-size:11px;font-weight:600;color:var(--ink3);white-space:nowrap;flex-shrink:0;transition:all .15s}
+.ppill.on{border-color:var(--red);background:var(--red-l);color:var(--red)}
+
+/* ─── big number ─── */
+.bnum{font-size:40px;font-weight:900;color:var(--red);line-height:1;letter-spacing:-2px;margin:4px 0 2px}
+.bnum-sub{font-size:10px;color:var(--ink4);margin-bottom:8px}
+
+/* ─── stats row ─── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.stat{background:var(--bg);border-radius:var(--r-sm);padding:9px}
+.stat-l{font-size:9px;color:var(--ink4);margin-bottom:3px}
+.stat-v{font-size:14px;font-weight:800;color:var(--ink)}
+
+/* ─── product card ─── */
+.prod{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.prod:last-child{border-bottom:none;padding-bottom:0}
+.prod-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:12px;font-weight:700;color:var(--ink)}
+.prod-desc{font-size:10px;color:var(--ink4);margin-top:2px;line-height:1.4}
+.prod-reason{font-size:10px;color:var(--red-d);margin-top:2px;font-weight:600}
+.prod-btn{padding:6px 12px;border-radius:var(--r-pill);background:var(--red-l);color:var(--red);font-size:11px;font-weight:700;border:none;flex-shrink:0}
+
+/* ─── timeline ─── */
+.tl-item{display:flex;gap:12px;position:relative}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:13px;top:29px;bottom:0;width:2px;background:var(--border)}
+.tl-item.cur:not(:last-child)::after{background:linear-gradient(180deg,var(--red) 0%,var(--border) 100%)}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:10px;font-weight:800;margin-top:2px;position:relative;z-index:1}
+.tl-dot.done{background:var(--green-l);color:#065F46;border:2px solid var(--green)}
+.tl-dot.cur{background:var(--red);color:#fff;box-shadow:0 0 0 4px var(--red-l)}
+.tl-dot.up{background:#F9FAFB;color:var(--ink4);border:2px solid var(--border)}
+.tl-body{flex:1;padding-bottom:18px}
+.tl-stage{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.tl-stage.active{color:var(--red)}
+.tl-items{font-size:10px;color:var(--ink3);line-height:1.75}
+.tl-meta{display:flex;align-items:center;gap:6px;margin-top:7px}
+.tl-num{font-size:14px;font-weight:900;color:var(--ink)}
+.tl-tasks{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.tl-task{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink2)}
+.tl-task input[type=checkbox]{accent-color:var(--red);width:12px;height:12px}
+
+/* ─── donut + legend ─── */
+.chart-wrap{display:flex;align-items:center;gap:14px;padding:4px 0 8px}
+.legend{flex:1;display:grid;gap:6px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink2)}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.leg-val{margin-left:auto;font-weight:700;font-size:11px;color:var(--ink)}
+
+/* ─── expense bars ─── */
+.exp-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.exp-row:last-child{margin-bottom:0}
+.exp-lbl{width:56px;font-size:10px;color:var(--ink3);flex-shrink:0}
+.exp-track{flex:1;height:6px;background:#F0F1F4;border-radius:var(--r-pill);overflow:hidden}
+.exp-fill{height:100%;border-radius:inherit}
+.exp-amt{width:36px;font-size:10px;font-weight:700;text-align:right;color:var(--ink)}
+
+/* ─── pending row ─── */
+.pending-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.pending-row:last-child{border-bottom:none;padding-bottom:0}
+.pend-merchant{font-size:12px;font-weight:700;color:var(--ink)}
+.pend-cat{font-size:10px;color:var(--ink4);margin-top:2px}
+.pend-confirm{padding:5px 11px;border-radius:var(--r-pill);background:var(--green-l);color:#065F46;font-size:10px;font-weight:700}
+.pend-edit{padding:5px 9px;border-radius:var(--r-pill);background:#F3F4F6;color:var(--ink3);font-size:10px;font-weight:600}
+
+/* ─── chips ─── */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 11px;border-radius:var(--r-pill);border:1.5px solid var(--border);background:var(--surface);font-size:11px;color:var(--ink3);transition:all .15s}
+.chip.on{border-color:var(--red);background:var(--red-l);color:var(--red-d);font-weight:700}
+.chip.locked,.chip-locked{opacity:.42;background:#F3F4F6;color:var(--ink4);border-color:#E5E7EB;cursor:not-allowed}
+.goal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.goal-counter{font-size:10px;font-weight:800;color:var(--red);background:var(--red-l);border:1px solid var(--red-m);border-radius:var(--r-pill);padding:4px 9px}
+.goal-counter.full{color:#6B7280;background:#F3F4F6;border-color:#E5E7EB}
+.goal-stage{font-size:10px;color:var(--ink4);margin:-2px 0 8px;line-height:1.5}
+.decision-tip{font-size:10px;color:var(--ink4);line-height:1.5;margin:-2px 0 9px}
+.decision-feedback{display:none;margin-top:9px;background:var(--blue-l);border:1px solid #BFDBFE;border-radius:var(--r-sm);padding:9px 10px;font-size:10px;line-height:1.6;color:#1E3A8A}
+.decision-feedback.on{display:block}
+.ob-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.ob-insight{background:var(--bg);border-radius:var(--r-sm);padding:10px;border:1px solid var(--border)}
+.ob-insight-lbl{font-size:9px;color:var(--ink4);margin-bottom:5px}
+.ob-insight-val{font-size:12px;font-weight:800;color:var(--ink)}
+.ob-flow-track{height:7px;background:#EEF1F5;border-radius:99px;overflow:hidden;margin-top:8px}
+.ob-flow-fill{height:100%;width:86%;background:linear-gradient(90deg,#0D9368,#34D399);border-radius:99px}
+.ob-mini-bars{display:flex;align-items:flex-end;gap:4px;height:34px;margin-top:8px}
+.ob-mini-bars span{flex:1;border-radius:4px 4px 2px 2px;background:#FADADF}
+.ob-action-card{background:linear-gradient(135deg,var(--red-l),#fff);border:1px solid var(--red-m);border-radius:var(--r-md);padding:12px;margin-top:10px}
+.ob-action-title{font-size:12px;font-weight:900;color:var(--red);margin-bottom:4px}
+.ob-action-text{font-size:10px;line-height:1.6;color:var(--ink2)}
+.life-disclosure{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh-sm);overflow:hidden}
+.life-disclosure summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.life-disclosure summary::-webkit-details-marker{display:none}
+.life-disclosure-title{flex:1}
+.life-disclosure-title strong{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+.life-disclosure-title span{font-size:10px;color:var(--ink4)}
+.life-disclosure-arrow{font-size:18px;color:var(--red);transition:transform .18s}
+.life-disclosure[open] .life-disclosure-arrow{transform:rotate(90deg)}
+.life-disclosure-body{border-top:1px solid var(--border);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* ─── profile edit modal ─── */
+.profile-overlay{position:absolute;inset:0;background:rgba(20,24,31,.56);z-index:240;display:flex;align-items:center;justify-content:center;padding:20px 18px 92px}
+.profile-modal{width:100%;max-height:88%;background:var(--bg);border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.28);overflow:hidden;display:flex;flex-direction:column}
+.profile-modal-head{background:linear-gradient(145deg,#C81432 0%,#8E1428 100%);color:#fff;padding:18px 18px 16px;display:flex;align-items:flex-start;gap:12px;position:relative}
+.profile-modal-title{flex:1;min-width:0}
+.profile-modal-title strong{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.profile-modal-title span{display:block;font-size:10px;line-height:1.5;color:rgba(255,255,255,.72)}
+.profile-close{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;flex-shrink:0}
+.profile-modal-body{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.auth-edit-list{display:flex;flex-direction:column;gap:8px}
+.auth-edit-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.auth-edit-row:last-child{border-bottom:none}
+.auth-edit-main strong{display:block;font-size:12px;color:var(--ink);margin-bottom:2px}
+.auth-edit-main span{display:block;font-size:9px;color:var(--ink4);line-height:1.45}
+.switch{width:42px;height:24px;border-radius:var(--r-pill);background:var(--green);position:relative;flex-shrink:0;border:none}
+.switch::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;right:3px;top:3px;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.switch.off{background:#D1D5DB}
+.switch.off::after{right:21px}
+
+/* ─── timeline detail sheet ─── */
+.timeline-overlay{position:absolute;inset:0;background:rgba(20,24,31,.56);z-index:230;display:flex;flex-direction:column;justify-content:flex-end}
+.timeline-sheet{background:var(--bg);border-radius:24px 24px 0 0;max-height:88%;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -18px 48px rgba(15,23,42,.24)}
+.timeline-sheet-head{background:var(--surface);padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px}
+.timeline-sheet-title{flex:1;min-width:0}
+.timeline-sheet-title strong{display:block;font-size:17px;font-weight:900;color:var(--ink);margin-bottom:4px}
+.timeline-sheet-title span{display:block;font-size:10px;color:var(--ink4);line-height:1.5}
+.timeline-close{width:30px;height:30px;border-radius:50%;background:#F3F4F6;border:1px solid var(--border);color:var(--ink3);font-size:18px;line-height:1;display:grid;place-items:center;flex-shrink:0}
+.timeline-sheet-body{padding:14px;overflow-y:auto}
+.timeline-progress{margin-bottom:12px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh-sm);padding:12px 14px}
+.timeline-progress-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--ink4);margin-bottom:5px}
+.timeline-progress-labels strong{color:var(--red)}
+.timeline-progress-track{height:5px;background:#F0F1F4;border-radius:999px;overflow:hidden}
+.timeline-progress-fill{width:38.9%;height:100%;background:linear-gradient(90deg,var(--red-d),var(--red));border-radius:999px}
+
+/* ─── con grid ─── */
+.con-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.con-card{background:var(--bg);border-radius:var(--r-sm);padding:10px}
+.con-role{font-size:10px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.con-text{font-size:9px;color:var(--ink4);line-height:1.5}
+
+/* ─── achievement ─── */
+.ach-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ach{background:var(--surface);border-radius:var(--r-md);padding:12px 8px;text-align:center;box-shadow:var(--sh-sm)}
+.ach-ico{font-size:22px;margin-bottom:3px}
+.ach-val{font-size:20px;font-weight:900;color:var(--red)}
+.ach-lbl{font-size:9px;color:var(--ink4);margin-top:2px}
+
+/* ─── article ─── */
+.article{background:var(--surface);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--sh-sm);cursor:pointer}
+.article-title{font-size:12px;font-weight:700;color:var(--ink);line-height:1.45;margin:5px 0 3px}
+.article-desc{font-size:10px;color:var(--ink4);line-height:1.55}
+.article-expand{font-size:10px;color:var(--ink3);line-height:1.65;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:none}
+.article.open .article-expand{display:block}
+.article-more{font-size:10px;font-weight:700;color:var(--red);margin-top:5px;display:block}
+
+/* ─── radar ─── */
+.radar-legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.radar-leg-item{display:flex;align-items:center;gap:6px;font-size:10px}
+.radar-leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.radar-leg-status{font-size:9px;font-weight:700;flex-shrink:0;margin-left:4px}
+
+/* ─── buttons ─── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 16px;border-radius:var(--r-pill);font-size:12px;font-weight:700;border:none}
+.btn.p{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(200,20,50,.25)}
+.btn.s{background:var(--red-l);color:var(--red)}
+.btn.o{background:transparent;border:1.5px solid var(--border);color:var(--ink3)}
+.btn-row{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+
+/* ─── footer note ─── */
+.fnote{font-size:9px;color:var(--ink4);line-height:1.6;padding:6px 0 0;border-top:1px solid var(--border);margin-top:8px}
+
+/* ─── asset bars ─── */
+.asset-structure{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.asset-bar-row{display:grid;grid-template-columns:46px 1fr 42px;align-items:center;gap:8px}
+.asset-bar-label{font-size:10px;font-weight:700;color:var(--ink2)}
+.asset-bar-total{font-size:10px;font-weight:800;text-align:right;color:var(--ink)}
+.asset-bar{height:22px;background:#F0F1F4;border-radius:var(--r-pill);overflow:hidden;display:flex}
+.asset-seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:800;white-space:nowrap}
+.asset-seg.debt{background:var(--red)}
+.asset-legend-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:2px}
+.asset-leg{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:var(--r-sm);padding:7px 8px;font-size:10px;color:var(--ink3)}
+.asset-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.asset-leg strong{margin-left:auto;color:var(--ink);font-size:10px}
+
+/* ─── insurance tags ─── */
+.ins-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ins-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:var(--r-sm);font-size:10px;font-weight:700;border:1px solid var(--border)}
+.ins-tag.ok{background:var(--green-l);color:#065F46;border-color:#A7F3D0}
+.ins-tag.warn{background:var(--amber-l);color:#92400E;border-color:#FCD34D}
+.ins-tag.miss{background:var(--red-l);color:var(--red-d);border-color:var(--red-m)}
+
+/* ─── cashflow grid ─── */
+.cf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+.cf-item{background:var(--bg);border-radius:var(--r-sm);padding:9px 7px;text-align:center}
+.cf-label{font-size:9px;color:var(--ink4);margin-bottom:3px}
+.cf-value{font-size:13px;font-weight:800;color:var(--ink)}
+.cf-sub{font-size:8px;color:var(--ink3);margin-top:2px}
+
+/* ─── onboarding ─── */
+.ob-overlay{position:absolute;inset:0;z-index:300;display:flex;flex-direction:column;overflow:hidden}
+.ob-step{display:none;flex-direction:column;height:100%;overflow-y:auto;scrollbar-width:none}
+.ob-step::-webkit-scrollbar{display:none}
+.ob-step.on{display:flex}
+.ob-hero{background:linear-gradient(145deg,#C81432 0%,#7A0E22 100%);padding:58px 24px 48px;min-height:260px;position:relative;overflow:hidden;flex-shrink:0}
+.ob-hero::before{content:'';position:absolute;width:260px;height:260px;background:rgba(255,255,255,.06);border-radius:50%;right:-72px;top:-92px}
+.ob-hero::after{content:'';position:absolute;width:160px;height:160px;background:rgba(255,255,255,.04);border-radius:50%;left:-42px;bottom:-56px}
+.ob-logo{font-size:11px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.5px;margin-bottom:16px}
+.ob-title{font-size:24px;font-weight:900;color:#fff;line-height:1.25;letter-spacing:0;margin-bottom:8px}
+.ob-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.6}
+.ob-hero-copy{margin-top:58px}
+.ob-body{flex:1;background:var(--bg);padding:16px 16px 24px;display:flex;flex-direction:column;gap:10px}
+.ob-val-item{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--sh-sm)}
+.ob-val-ico{font-size:20px;flex-shrink:0}
+.ob-val-text{font-size:11px;color:var(--ink2);line-height:1.5}
+.ob-val-text strong{color:var(--ink);display:block;font-size:12px;margin-bottom:2px}
+.ob-btns{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.ob-auth-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.ob-auth-row:last-child{border-bottom:none}
+.ob-auth-name{flex:1;font-size:11px;font-weight:700;color:var(--ink)}
+.ob-auth-use{font-size:10px;color:var(--ink4);margin-top:1px}
+.ob-scan-item{display:flex;align-items:center;gap:10px;padding:14px 0}
+.ob-scan-dot{width:24px;height:24px;border-radius:50%;background:var(--border);display:grid;place-items:center;font-size:10px;flex-shrink:0;transition:background .3s}
+.ob-scan-dot.done{background:var(--green)}
+.ob-scan-dot.spin{background:var(--red-m);animation:spin .8s linear infinite}
+.ob-scan-label{font-size:13px;color:var(--ink3);transition:color .3s}
+.ob-scan-label.done{color:var(--green);font-weight:700}
+.ob-scan-label.spin{color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ob-result{background:linear-gradient(135deg,#FFF5F7,#F5F7FF);border:1px solid #EDD0D6;border-radius:var(--r-md);padding:12px 14px;display:none}
+.ob-metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ob-metric{background:rgba(200,20,50,.08);border-radius:var(--r-sm);padding:10px;text-align:center}
+.ob-metric-val{font-size:20px;font-weight:900;color:var(--red);line-height:1}
+.ob-metric-lbl{font-size:9px;color:var(--ink3);margin-top:3px}
+.ob-step-ind{display:flex;gap:5px;justify-content:center;padding:12px 0 0;flex-shrink:0}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s}
+.ob-dot.on{background:#fff;width:18px;border-radius:3px}
+.ob-module-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;box-shadow:var(--sh-sm)}
+.ob-module-title{font-size:12px;font-weight:900;color:var(--ink);margin-bottom:9px}
+.ob-module-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-module-item{background:var(--surface);border:1px solid rgba(228,231,238,.8);border-radius:var(--r-sm);padding:10px;min-height:70px}
+.ob-module-name{font-size:12px;font-weight:900;color:var(--ink);margin-bottom:4px}
+.ob-module-desc{font-size:10px;line-height:1.45;color:var(--ink4)}
+.ob-flow-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;box-shadow:var(--sh-sm)}
+.ob-flow-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ob-flow-step{background:var(--surface);border:1px solid rgba(228,231,238,.8);border-radius:var(--r-sm);padding:12px 8px;text-align:center;position:relative}
+.ob-flow-step:not(:last-child)::after{content:'›';position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:900;color:var(--ink4);z-index:2}
+.ob-flow-num{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;margin:0 auto 6px}
+.ob-flow-name{font-size:12px;font-weight:900;color:var(--ink);margin-bottom:3px}
+.ob-flow-time{font-size:10px;color:var(--ink4)}
+.ob-flow-note{font-size:9px;color:var(--ink4);text-align:center;margin-top:8px}
+.ob-safe-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.ob-safe-chip{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 6px;text-align:center;font-size:10px;font-weight:600;color:var(--ink3);line-height:1.35}
+.ob-scan-body{flex:1;background:var(--bg);padding:22px 24px 28px;display:flex;flex-direction:column;gap:10px}
+.external-note{font-size:9px;color:var(--ink4);line-height:1.5;margin-top:8px}
+.ob-no-read{border-top:1px solid var(--border);padding-top:10px;margin-top:10px}
+.ob-no-read-title{font-size:10px;color:var(--ink4);margin-bottom:6px}
+.ob-no-read-item{font-size:10px;color:var(--ink3);line-height:1.8}
+.ob-no-read-item span{color:var(--ink4)}
+
+/* ─── asset overlay ─── */
+.asset-overlay{position:absolute;inset:0;background:rgba(20,24,31,.55);z-index:200;display:flex;flex-direction:column;justify-content:flex-end}
+.asset-sheet{background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:18px 16px 28px;overflow-y:auto}
+.asset-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.asset-step{font-size:10px;color:var(--ink4);margin-top:2px}
+.asset-step strong{color:var(--red)}
+.asset-items{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.asset-item{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:var(--r-sm);padding:8px 12px}
+.asset-item-name{flex:1;font-size:11px;color:var(--ink)}
+.asset-item-amt{font-size:12px;font-weight:700;color:var(--ink);text-align:right}
+
+/* ─── field ─── */
+.field{margin-bottom:10px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-row .field{margin-bottom:10px}
+.field label{display:block;font-size:10px;color:var(--ink4);margin-bottom:4px}
+.field input{width:100%;height:38px;border:1.5px solid var(--border);border-radius:var(--r-sm);padding:0 12px;font-size:12px;color:var(--ink);background:var(--surface)}
+.field input:focus{outline:none;border-color:var(--red)}
+
+/* ─── d-opts ─── */
+.d-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.d-opt{padding:9px 10px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--surface);font-size:10px;color:var(--ink2);text-align:left;line-height:1.45;transition:all .15s}
+.d-opt.on{border-color:var(--red);background:var(--red-l);color:var(--red-d);font-weight:700}
+
+/* ─── progress bar ─── */
+.prog-wrap{margin-top:10px}
+.prog-label{display:flex;justify-content:space-between;font-size:10px;color:var(--ink4);margin-bottom:4px}
+.prog-track{height:5px;background:#F0F1F4;border-radius:var(--r-pill);overflow:hidden}
+.prog-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--red-d),var(--red))}
+
+/* ─── three-plan tabs ─── */
+.plan-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.ptab{border-radius:var(--r-sm);padding:10px 8px;border:1.5px solid var(--border);background:var(--surface);text-align:center;transition:all .15s;cursor:pointer}
+.ptab.on{border-color:var(--red);background:var(--red-l)}
+.ptab-name{font-size:12px;font-weight:700;color:var(--ink)}
+.ptab.on .ptab-name{color:var(--red)}
+.ptab-amount{font-size:10px;color:var(--ink4);margin-top:3px}
+.ptab-prob{font-size:11px;font-weight:800;margin-top:3px}
+.ptab.on .ptab-prob{color:var(--red)}
+
+/* ─── review ─── */
+.review-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.review-row:last-child{margin-bottom:0}
+.review-label{font-size:10px;color:var(--ink3);width:80px;flex-shrink:0}
+.review-delta{font-size:12px;font-weight:700}
+.review-delta.up{color:var(--green)}
+.review-delta.dn{color:var(--red)}
+.review-note{font-size:10px;color:var(--ink4)}
+
+.sp{height:8px}
+.div{height:1px;background:var(--border);margin:4px 0}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="statusbar">
+    <span class="statusbar-time">9:41</span>
+    <div class="statusbar-right">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="7" width="16" height="10" rx="2"/></svg>
+    </div>
+  </div>
+
+  <!-- Screen -->
+  <div class="screen" id="screen">
+
+    <!-- ══════════════ 首页 ══════════════ -->
+    <section id="home" class="page on">
+      <div class="hero">
+        <div class="hero-row">
+          <div class="hero-avatar">林</div>
+          <div class="hero-name">
+            <strong>林女士家庭</strong>
+            <span>孩子 7 岁 · 小学低年级 · 上海</span>
+          </div>
+          <button class="hero-chip" type="button" onclick="toggleProfileEdit()">更新档案</button>
+        </div>
+        <div class="hero-metrics">
+          <div class="m-card">
+            <div class="m-label">教育金达成率</div>
+            <div class="m-value">68%</div>
+            <div class="m-sub">目标 50 万</div>
+          </div>
+          <div class="m-card">
+            <div class="m-label">保障完整度</div>
+            <div class="m-value">62%</div>
+            <div class="m-sub">父母收入待补</div>
+          </div>
+          <div class="m-card">
+            <div class="m-label">待确认支出</div>
+            <div class="m-value">3</div>
+            <div class="m-sub">笔 · 今日处理</div>
+          </div>
+        </div>
+        <div class="home-timeline" onclick="toggleTimelineDetail()" role="button" tabindex="0">
+          <div class="home-tl-head">
+            <div class="home-tl-title">分层成长时间轴</div>
+            <div class="home-tl-more">查看详情 ›</div>
+          </div>
+          <div class="home-tl-current">
+            <div>
+              <strong>7 岁 · 成长期</strong>
+              <span>当前位于 6–12 岁，小学支出与兴趣持续性是主线</span>
+            </div>
+            <div class="home-tl-remain">5 年后进入冲刺期</div>
+          </div>
+          <div class="home-tl-axis">
+            <div class="home-tl-line"><div class="home-tl-fill"></div></div>
+            <div class="home-tl-points">
+              <div class="home-tl-node done">✓</div>
+              <div class="home-tl-node done">✓</div>
+              <div class="home-tl-node cur">7</div>
+              <div class="home-tl-node">18</div>
+            </div>
+          </div>
+          <div class="home-tl-labels">
+            <div class="home-tl-stage"><strong>0–3 岁</strong>托育医疗</div>
+            <div class="home-tl-stage"><strong>3–6 岁</strong>兴趣启蒙</div>
+            <div class="home-tl-stage cur"><strong>6–12 岁 · 当前</strong>课外与兴趣</div>
+            <div class="home-tl-stage"><strong>12–18 岁</strong>升学储备</div>
+          </div>
+          <div class="home-tl-focus">
+            <span>教育金月储蓄</span>
+            <span>兴趣班年度上限</span>
+            <span>父母保障补齐</span>
+          </div>
+          <div class="home-tl-ai">AI 建议：小学阶段结束前完成大学预算目标 60% 储备，并保留留学弹性窗口。</div>
+        </div>
+      </div>
+
+      <div class="pad">
+
+        <!-- 今日待办 -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">今日待办</span><span class="tag r">2 件</span></div>
+            <div class="todo-item" data-go="life">
+              <div class="todo-icon" style="background:var(--amber-l)">📋</div>
+              <div class="todo-info">
+                <div class="todo-title">确认 3 笔育儿支出</div>
+                <div class="todo-sub">兴趣发展类占比偏高，确认后生成校准结论</div>
+              </div>
+              <div class="todo-urgent"></div>
+              <div class="todo-arrow">›</div>
+            </div>
+            <div class="todo-item" data-go="wealth">
+              <div class="todo-icon" style="background:var(--red-l)">💰</div>
+              <div class="todo-info">
+                <div class="todo-title">设置教育储备账户月存</div>
+                <div class="todo-sub">每月 3,200 元先转入专用储备账户，后续再按风险测评配置产品</div>
+              </div>
+              <div class="todo-arrow">›</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上月复盘（压缩版） -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">上月复盘 · 4 月</span><span class="tag g">连续储蓄 ↑</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">
+              <div style="background:var(--green-l);border-radius:var(--r-sm);padding:8px;text-align:center">
+                <div style="font-size:9px;color:#065F46;margin-bottom:2px">教育金</div>
+                <div style="font-size:13px;font-weight:800;color:var(--green)">↑ +3%</div>
+                <div style="font-size:8px;color:#065F46">连续达标</div>
+              </div>
+              <div style="background:var(--red-l);border-radius:var(--r-sm);padding:8px;text-align:center">
+                <div style="font-size:9px;color:var(--red-d);margin-bottom:2px">育儿支出</div>
+                <div style="font-size:13px;font-weight:800;color:var(--red)">↑ 8,200</div>
+                <div style="font-size:8px;color:var(--red-d)">兴趣持续增</div>
+              </div>
+              <div style="background:var(--amber-l);border-radius:var(--r-sm);padding:8px;text-align:center">
+                <div style="font-size:9px;color:#92400E;margin-bottom:2px">风险保障</div>
+                <div style="font-size:13px;font-weight:800;color:var(--amber)">— 待补</div>
+                <div style="font-size:8px;color:#92400E">寿险未处理</div>
+              </div>
+            </div>
+            <div class="handoff" data-go="wealth">
+              <div class="handoff-icon">📈</div>
+              <div class="handoff-info">
+                <div class="handoff-title">查看完整规划方案</div>
+                <div class="handoff-sub">缺口 32 万 · 建议月储蓄 3,200 元</div>
+              </div>
+              <div class="handoff-arrow">›</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="fnote">数据更新于今天 9:38 · 基于招行账户自动同步 · 规划建议非具体投资意见</p>
+      </div>
+    </section>
+
+    <!-- ══════════════ 学堂 ══════════════ -->
+    <section id="community" class="page">
+      <div class="sec-head">
+        <div class="sec-title">成长财务学堂</div>
+        <div class="sec-sub">投教内容 · 亲子财商任务 · 长期激励</div>
+      </div>
+      <div class="pad">
+
+        <div class="article" onclick="this.classList.toggle('open')">
+          <span class="tag b">教育金</span>
+          <div class="article-title">小学阶段如何开始大学预算？</div>
+          <div class="article-desc">用目标金额、时间和月储蓄能力拆解长期计划，让焦虑变成可执行步骤。</div>
+          <div class="article-expand">先锁定目标区间（国内 50 万、留学 150 万），用剩余年限倒推月储蓄底线。底层保本 + 中层稳健 + 上层定投，三层覆盖不同风险和期限。林女士家庭每月 3,200 元，11 年周期达成率约 86%。</div>
+          <span class="article-more">展开阅读 ↓</span>
+        </div>
+
+        <div class="article" onclick="this.classList.toggle('open')">
+          <span class="tag g">保障</span>
+          <div class="article-title">儿童保险先买什么？</div>
+          <div class="article-desc">先看保障缺口，再看产品，不让保费挤占教育金储备空间。</div>
+          <div class="article-expand">优先级 1：父母收入保障（寿险 + 重疾）。优先级 2：儿童百万医疗险（年保费 200–400 元）。优先级 3：教育金险保费豁免——父母重疾或身故后由保险公司续缴，计划不中断。</div>
+          <span class="article-more">展开阅读 ↓</span>
+        </div>
+
+        <div class="article">
+          <span class="tag a">亲子关系</span>
+          <div class="article-title">孩子想报名夏令营，怎么一起讨论？</div>
+          <div class="article-desc">把大额消费变成一次预算和目标管理的亲子练习，培养取舍意识。</div>
+        </div>
+
+        <!-- 话题 PK -->
+        <div class="card">
+          <div class="card-body">
+            <span class="tag b">话题 PK</span>
+            <div style="font-size:14px;font-weight:900;color:var(--ink);margin:8px 0 5px;line-height:1.4">兴趣班超预算，还继续上吗？</div>
+            <div style="font-size:10px;color:var(--ink4);margin-bottom:10px">150,762 人已参与</div>
+            <div style="height:46px;border-radius:999px;overflow:hidden;display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;color:#fff;text-align:center;font-size:14px;font-weight:900">
+              <div style="height:100%;display:grid;place-items:center;background:#C81432">继续</div>
+              <div style="height:56px;width:56px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#C81432;box-shadow:0 3px 14px rgba(0,0,0,.08);margin-left:-1px;font-size:11px">PK</div>
+              <div style="height:100%;display:grid;place-items:center;background:#1D4ED8">暂停</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 本周财商任务 -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">本周财商任务</span><span class="tag r">6–12 岁习惯期</span></div>
+            <p style="font-size:11px;color:var(--ink2);line-height:1.65">零花钱三格分配：可花、可存、可分享。孩子愿望：显微镜 ¥280，已攒 ¥118。</p>
+            <div class="prog-wrap">
+              <div class="prog-label"><span>储蓄进度</span><span style="font-weight:700;color:var(--red)">¥118 / ¥280</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:42%"></div></div>
+            </div>
+            <div class="btn-row"><button class="btn p">开始本周任务</button></div>
+          </div>
+        </div>
+
+        <!-- 承接 → 方案 -->
+        <div class="handoff" data-go="wealth">
+          <div class="handoff-icon">📈</div>
+          <div class="handoff-info">
+            <div class="handoff-title">看懂了，去生成我的规划方案</div>
+            <div class="handoff-sub">教育金 · 保障地图 · 产品推荐，均已基于画像生成</div>
+          </div>
+          <div class="handoff-arrow">›</div>
+        </div>
+
+        <p class="fnote">招商银行 · 小招成长金管家 · 内容基于家庭画像生成，具体金融产品需满足风险测评与适当性规则，以正式合同条款为准。</p>
+      </div>
+    </section>
+
+    <!-- ══════════════ 方案 ══════════════ -->
+    <section id="wealth" class="page">
+      <div class="sec-head">
+        <div class="sec-title">教育金与保障方案</div>
+        <div class="sec-sub">方案下直接承接产品推荐，并解释推荐依据</div>
+      </div>
+      <div class="pad">
+        <div class="plan-pills" id="planPills">
+          <button class="ppill on" data-plan="edu">📈 成长资金计划</button>
+          <button class="ppill" data-plan="risk">🛡️ 风险保障地图</button>
+        </div>
+        <div id="plan-detail"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════ 生活（家庭财务总览）══════════════ -->
+    <section id="life" class="page">
+      <div class="sec-head">
+        <div class="sec-title">家庭财务总览</div>
+        <div class="sec-sub">资产结构 · 育儿支出 · 保单管理</div>
+      </div>
+      <div class="pad">
+
+        <!-- 家庭资产结构 -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head">
+              <span class="card-title">家庭资产结构</span>
+              <button class="btn s" style="height:28px;font-size:10px;padding:0 10px" onclick="toggleAssetEdit()">编辑</button>
+            </div>
+            <div style="font-size:10px;color:var(--ink4);margin-bottom:4px">
+              总资产 <strong style="color:var(--ink)">180万</strong> &nbsp;·&nbsp; 净资产 <strong style="color:var(--green)">140万</strong> &nbsp;·&nbsp; 负债 <strong style="color:var(--red)">40万</strong>
+            </div>
+            <div class="asset-structure">
+              <div class="asset-bar-row">
+                <div class="asset-bar-label">资产</div>
+                <div class="asset-bar">
+                  <div class="asset-seg" style="width:47.2%;background:#B45309">房产</div>
+                  <div class="asset-seg" style="width:33.3%;background:#1D4ED8">理财</div>
+                  <div class="asset-seg" style="width:13.9%;background:#6B7280">流动</div>
+                  <div class="asset-seg" style="width:5.6%;background:#0D9368"></div>
+                </div>
+                <div class="asset-bar-total">180万</div>
+              </div>
+              <div class="asset-bar-row">
+                <div class="asset-bar-label">负债</div>
+                <div class="asset-bar">
+                  <div class="asset-seg debt" style="width:22.2%">房贷</div>
+                </div>
+                <div class="asset-bar-total" style="color:var(--red)">40万</div>
+              </div>
+              <div class="asset-legend-grid">
+                <div class="asset-leg"><span class="asset-leg-dot" style="background:#B45309"></span>固定资产<strong>85万</strong></div>
+                <div class="asset-leg"><span class="asset-leg-dot" style="background:#1D4ED8"></span>投资理财<strong>60万</strong></div>
+                <div class="asset-leg"><span class="asset-leg-dot" style="background:#6B7280"></span>流动资金<strong>25万</strong></div>
+                <div class="asset-leg"><span class="asset-leg-dot" style="background:#0D9368"></span>应急备用<strong>10万</strong></div>
+              </div>
+            </div>
+            <p class="fnote">资产与负债分开展示，育儿支出已移至下方单独分析。</p>
+          </div>
+        </div>
+
+        <!-- 育儿支出分析 -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head">
+              <span class="card-title">育儿支出分析</span>
+              <span class="tag a">8,200 元/月</span>
+            </div>
+            <div class="chart-wrap">
+              <svg width="96" height="96" viewBox="0 0 100 100" style="flex-shrink:0">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#F0F1F4" stroke-width="14"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#C81432" stroke-width="14" stroke-dasharray="100.6 152.4" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#1D4ED8" stroke-width="14" stroke-dasharray="52.4 200.5" stroke-dashoffset="-100.6" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#0D9368" stroke-width="14" stroke-dasharray="34.9 218.1" stroke-dashoffset="-153.0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#B45309" stroke-width="14" stroke-dasharray="22.1 231.0" stroke-dashoffset="-187.9" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#6B7280" stroke-width="14" stroke-dasharray="18.0 235.1" stroke-dashoffset="-210.0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#D1D5DB" stroke-width="14" stroke-dasharray="10.8 242.2" stroke-dashoffset="-228.0" transform="rotate(-90 50 50)"/>
+                <text x="50" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#14181F" font-family="Noto Sans SC,sans-serif">8,200</text>
+                <text x="50" y="57" text-anchor="middle" font-size="9" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">元/月</text>
+              </svg>
+              <div class="legend">
+                <div class="leg-item"><div class="leg-dot" style="background:#C81432"></div>兴趣发展<span class="leg-val" style="color:#C81432">3,450</span></div>
+                <div class="leg-item"><div class="leg-dot" style="background:#1D4ED8"></div>基础教育<span class="leg-val">1,800</span></div>
+                <div class="leg-item"><div class="leg-dot" style="background:#0D9368"></div>教育培训<span class="leg-val">1,200</span></div>
+                <div class="leg-item"><div class="leg-dot" style="background:#B45309"></div>健康保障<span class="leg-val">760</span></div>
+                <div class="leg-item"><div class="leg-dot" style="background:#6B7280"></div>成长体验<span class="leg-val">620</span></div>
+                <div class="leg-item"><div class="leg-dot" style="background:#D1D5DB"></div>日常养育<span class="leg-val">370</span></div>
+              </div>
+            </div>
+            <!-- 近6个月趋势 -->
+            <div class="div"></div>
+            <div style="font-size:11px;font-weight:700;color:var(--ink);margin-bottom:8px">近 6 个月育儿支出趋势</div>
+            <svg viewBox="0 0 318 82" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="66" x2="318" y2="66" stroke="#E4E7EE" stroke-width="1"/>
+              <!-- bar heights: max=8200→58px, formula: h=val/8200*58, y=66-h -->
+              <!-- 6800: h=48.1 y=17.9 | 7200: h=50.9 y=15.1 | 7000: h=49.5 y=16.5 | 7600: h=53.8 y=12.2 | 7900: h=56 y=10 | 8200: h=58 y=8 -->
+              <rect x="5"   y="17.9" width="38" height="48.1" rx="3" fill="#FADADF"/>
+              <rect x="58"  y="15.1" width="38" height="50.9" rx="3" fill="#FADADF"/>
+              <rect x="111" y="16.5" width="38" height="49.5" rx="3" fill="#FADADF"/>
+              <rect x="164" y="12.2" width="38" height="53.8" rx="3" fill="#FADADF"/>
+              <rect x="217" y="10"   width="38" height="56"   rx="3" fill="#EDD0D6"/>
+              <rect x="270" y="8"    width="38" height="58"   rx="3" fill="#C81432"/>
+              <!-- amount labels above bars -->
+              <text x="24"  y="14"  text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">6,800</text>
+              <text x="77"  y="11"  text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">7,200</text>
+              <text x="130" y="12"  text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">7,000</text>
+              <text x="183" y="8"   text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">7,600</text>
+              <text x="236" y="6"   text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">7,900</text>
+              <text x="289" y="5"   text-anchor="middle" font-size="8" fill="#C81432" font-weight="700" font-family="Noto Sans SC,sans-serif">8,200</text>
+              <!-- month labels -->
+              <text x="24"  y="78" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">12月</text>
+              <text x="77"  y="78" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">1月</text>
+              <text x="130" y="78" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">2月</text>
+              <text x="183" y="78" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">3月</text>
+              <text x="236" y="78" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Noto Sans SC,sans-serif">4月</text>
+              <text x="289" y="78" text-anchor="middle" font-size="8" fill="#C81432" font-weight="700" font-family="Noto Sans SC,sans-serif">5月</text>
+            </svg>
+
+            <div class="ai-bubble">
+              <div class="ai-lbl">AI 校准结论 · 兴趣发展支出偏高</div>
+              <div class="ai-text">兴趣发展支出占本月育儿支出 42%，高于建议区间（25–30%）。建议保留持续 6 个月以上的钢琴课程，暂停新增短期体验课，并将每月 1,200 元回流至成长资金账户。</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="life-disclosure">
+          <summary>
+            <div class="life-disclosure-title">
+              <strong>待确认育儿支出</strong>
+              <span>3 笔流水待校准，确认后更新分析结论</span>
+            </div>
+            <span class="tag a" id="pendingCount">3 条待处理</span>
+            <div class="life-disclosure-arrow">›</div>
+          </summary>
+          <div class="life-disclosure-body">
+              <p style="font-size:10px;color:var(--ink4);margin-bottom:10px">系统已自动归类，请轻确认或修改分类</p>
+              <div class="pending-row" id="pend-0">
+                <div style="flex:1"><div class="pend-merchant">星辰钢琴中心</div><div class="pend-cat">推测：兴趣发展 · ¥2,200</div></div>
+                <div style="display:flex;gap:5px"><button class="pend-confirm" onclick="confirmPend(0)">确认</button><button class="pend-edit">修改</button></div>
+              </div>
+              <div class="pending-row" id="pend-1">
+                <div style="flex:1"><div class="pend-merchant">美育艺术中心</div><div class="pend-cat">推测：兴趣发展 · ¥800</div></div>
+                <div style="display:flex;gap:5px"><button class="pend-confirm" onclick="confirmPend(1)">确认</button><button class="pend-edit">修改</button></div>
+              </div>
+              <div class="pending-row" id="pend-2">
+                <div style="flex:1"><div class="pend-merchant">科学营报名</div><div class="pend-cat">推测：成长体验 · ¥450</div></div>
+                <div style="display:flex;gap:5px"><button class="pend-confirm" onclick="confirmPend(2)">确认</button><button class="pend-edit">修改</button></div>
+              </div>
+          </div>
+        </details>
+
+        <!-- 家庭保单管理 -->
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">家庭保单管理</span><span class="tag r">⚠ 父母寿险缺口</span></div>
+            <div class="ins-tags">
+              <div class="ins-tag ok">✓ 孩子意外险</div>
+              <div class="ins-tag ok">✓ 孩子医疗险</div>
+              <div class="ins-tag ok">✓ 儿童重疾险</div>
+              <div class="ins-tag miss">✗ 父母寿险</div>
+              <div class="ins-tag warn">△ 父母重疾险</div>
+              <div class="ins-tag ok">✓ 父母医疗险</div>
+            </div>
+            <div class="handoff" data-plan="risk" style="margin-top:8px">
+              <div class="handoff-icon">🛡️</div>
+              <div class="handoff-info">
+                <div class="handoff-title">查看保障地图与推荐方案</div>
+                <div class="handoff-sub">已识别 2 项待补缺口 · 测算年保费约 6,000 元</div>
+              </div>
+              <div class="handoff-arrow">›</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /screen -->
+
+  <!-- Bottom nav -->
+  <nav class="nav">
+    <button class="nav-btn on" data-page="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      首页
+    </button>
+    <button class="nav-btn" data-page="community">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      学堂
+    </button>
+    <button class="nav-btn" data-page="life">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      支出
+      <div class="nav-dot" id="lifeDot">3</div>
+    </button>
+    <button class="nav-btn" data-page="wealth">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      方案
+    </button>
+  </nav>
+
+  <!-- Profile Edit Modal -->
+  <div id="profileOverlay" class="profile-overlay" style="display:none" onclick="if(event.target===this)toggleProfileEdit()">
+    <div class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="profile-modal-head">
+        <div class="profile-modal-title">
+          <strong id="profileModalTitle">更新家庭成长档案</strong>
+          <span>补充孩子阶段、成长目标和授权范围，AI 将同步刷新画像与规划建议。</span>
+        </div>
+        <button class="profile-close" type="button" aria-label="关闭" onclick="toggleProfileEdit()">×</button>
+      </div>
+      <div class="profile-modal-body">
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">成长目标补充</span><span class="tag g">画像 +12%</span></div>
+            <div class="field-row">
+              <div class="field"><label>孩子年龄</label><input value="7 岁" data-age-input="profile"></div>
+              <div class="field"><label>所在城市</label><input value="上海"></div>
+            </div>
+            <div class="goal-head">
+              <div class="field" style="margin-bottom:0"><label>主要成长目标</label></div>
+              <span class="goal-counter" data-goal-count="profile">已选 3/3</span>
+            </div>
+            <div class="goal-stage" data-goal-stage="profile">当前阶段：6-12 岁 · 小学阶段</div>
+            <div class="chips goal-chips" data-goal-group="profile" style="margin-bottom:10px">
+              <button class="chip on">课外补习</button>
+              <button class="chip on">兴趣培养</button>
+              <button class="chip on">教育储蓄</button>
+              <button class="chip">升学规划</button>
+              <button class="chip">留学考量</button>
+            </div>
+            <div class="handoff" data-go="wealth" style="margin-top:4px">
+              <div class="handoff-icon">✨</div>
+              <div class="handoff-info">
+                <div class="handoff-title">目标已更新，重新生成规划方案</div>
+                <div class="handoff-sub">目标变化将影响教育金缺口和月储蓄建议</div>
+              </div>
+              <div class="handoff-arrow">›</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head"><span class="card-title">数据授权管理</span><span class="tag g">已授权</span></div>
+            <div class="auth-edit-list">
+              <div class="auth-edit-row">
+                <div class="auth-edit-main"><strong>账户与收支数据</strong><span>判断现金流稳定性、月储蓄能力</span></div>
+                <button class="switch" type="button" aria-label="账户与收支数据已授权"></button>
+              </div>
+              <div class="auth-edit-row">
+                <div class="auth-edit-main"><strong>资产与负债数据</strong><span>判断教育金已有准备、负债压力</span></div>
+                <button class="switch" type="button" aria-label="资产与负债数据已授权"></button>
+              </div>
+              <div class="auth-edit-row">
+                <div class="auth-edit-main"><strong>保险信息</strong><span>识别保障缺口与重复配置</span></div>
+                <button class="switch" type="button" aria-label="保险信息已授权"></button>
+              </div>
+              <div class="auth-edit-row">
+                <div class="auth-edit-main"><strong>消费流水识别</strong><span>识别疑似育儿支出，自动分类</span></div>
+                <button class="switch" type="button" aria-label="消费流水识别已授权"></button>
+              </div>
+            </div>
+            <p class="fnote">授权可随时撤回 · 数据仅用于规划分析 · 具体金融产品仍需适当性校验</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline Detail Sheet -->
+  <div id="timelineOverlay" class="timeline-overlay" style="display:none" onclick="if(event.target===this)toggleTimelineDetail()">
+    <div class="timeline-sheet" role="dialog" aria-modal="true" aria-labelledby="timelineSheetTitle">
+      <div class="timeline-sheet-head">
+        <div class="timeline-sheet-title">
+          <strong id="timelineSheetTitle">分层成长时间轴</strong>
+          <span>把孩子 0–18 岁拆成可规划的家庭财务阶段，当前重点放在小学阶段的预算、保障与财商参与。</span>
+        </div>
+        <button class="timeline-close" type="button" aria-label="关闭" onclick="toggleTimelineDetail()">×</button>
+      </div>
+      <div class="timeline-sheet-body">
+        <div class="timeline-progress">
+          <div class="timeline-progress-labels">
+            <span>0 岁</span><strong>当前 7 岁</strong><span>18 岁</span>
+          </div>
+          <div class="timeline-progress-track"><div class="timeline-progress-fill"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div style="display:grid;gap:0">
+              <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-body">
+                  <div class="tl-stage">0–3 岁 · 启航期</div>
+                  <div class="tl-items">托育医疗 · 儿童基础保障 · 家庭备用金</div>
+                  <div class="tl-meta"><span class="tag g">已归档</span></div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot done">✓</div>
+                <div class="tl-body">
+                  <div class="tl-stage">3–6 岁 · 奠基期</div>
+                  <div class="tl-items">幼儿园早教 · 兴趣启蒙 · 支出边界建立</div>
+                  <div class="tl-meta"><span class="tag g">已归档</span></div>
+                </div>
+              </div>
+              <div class="tl-item cur">
+                <div class="tl-dot cur">▶</div>
+                <div class="tl-body">
+                  <div class="tl-stage active">6–12 岁 · 成长期 ← 当前</div>
+                  <div class="tl-items">小学支出 · 兴趣持续性 · 教育金主计划 · 零花钱三格</div>
+                  <div class="tl-tasks">
+                    <label class="tl-task"><input type="checkbox" checked>教育金月储蓄 3,200 元</label>
+                    <label class="tl-task"><input type="checkbox">补齐父母寿险保障</label>
+                    <label class="tl-task"><input type="checkbox">设置兴趣班年度上限</label>
+                  </div>
+                  <div class="tl-meta" style="margin-top:6px">
+                    <span class="tl-num">32 万</span>
+                    <span style="font-size:9px;color:var(--ink4)">阶段预算</span>
+                    <span class="tag r">达成率 68%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot up">◎</div>
+                <div class="tl-body" style="padding-bottom:0">
+                  <div class="tl-stage">12–18 岁 · 冲刺期</div>
+                  <div class="tl-items">升学竞赛 · 留学保留 · 大学预算区间</div>
+                  <div class="tl-meta">
+                    <span class="tl-num">50 万</span>
+                    <span style="font-size:9px;color:var(--ink4)">远期测算</span>
+                    <span class="tag a">约 5 年后</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ai-bubble" style="margin-top:10px">
+              <div class="ai-lbl">AI 成长规划师</div>
+              <div class="ai-text">孩子约 5 年后进入冲刺期。建议小学阶段结束前完成大学预算目标 60% 储备，并保留留学弹性窗口约 20 万。</div>
+            </div>
+            <div class="handoff" data-go="wealth" style="margin-top:10px">
+              <div class="handoff-icon">📈</div>
+              <div class="handoff-info">
+                <div class="handoff-title">查看完整教育金规划方案</div>
+                <div class="handoff-sub">已基于当前时间轴和目标生成三档方案</div>
+              </div>
+              <div class="handoff-arrow">›</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding Overlay -->
+  <div id="onboarding" class="ob-overlay" style="background:var(--bg)">
+
+    <!-- Step 1: Welcome -->
+    <div class="ob-step on" id="ob1">
+      <div class="ob-hero">
+        <div style="display:flex;justify-content:flex-end;align-items:flex-start">
+          <div class="ob-step-ind"><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+        </div>
+        <div class="ob-hero-copy">
+          <div class="ob-title">小招成长金管家</div>
+          <div class="ob-sub">一键生成家庭成长财务画像，教育金准备、保障缺口、育儿支出，一屏看清。</div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="ob-flow-box">
+          <div class="ob-flow-grid">
+            <div class="ob-flow-step"><div class="ob-flow-num">1</div><div class="ob-flow-name">授权数据</div><div class="ob-flow-time">约 10 秒</div></div>
+            <div class="ob-flow-step"><div class="ob-flow-num">2</div><div class="ob-flow-name">补充目标</div><div class="ob-flow-time">约 2 分钟</div></div>
+            <div class="ob-flow-step"><div class="ob-flow-num">3</div><div class="ob-flow-name">获得画像</div><div class="ob-flow-time">立即生成</div></div>
+          </div>
+          <div class="ob-flow-note">全程约 3 分钟，后续可随时修改</div>
+        </div>
+        <div class="ob-val-item"><span class="ob-val-ico">🎓</span><div class="ob-val-text"><strong>教育金缺口</strong>月储蓄建议自动算好，缺多少一目了然</div></div>
+        <div class="ob-val-item"><span class="ob-val-ico">🛡️</span><div class="ob-val-text"><strong>保障地图</strong>父母 + 孩子覆盖情况，缺口自动标红</div></div>
+        <div class="ob-val-item"><span class="ob-val-ico">📊</span><div class="ob-val-text"><strong>育儿支出识别</strong>兴趣班、培训、日常养育自动归类</div></div>
+        <div class="ob-val-item"><span class="ob-val-ico">📋</span><div class="ob-val-text"><strong>今日待办</strong>把规划变成每天一个动作，不再焦虑</div></div>
+        <div class="ob-btns">
+          <button class="btn p" style="width:100%;height:44px;font-size:14px" onclick="obNext(1)">开始生成画像</button>
+          <button class="btn o" style="width:100%;height:38px;font-size:12px" onclick="obSkip()">已有账号，直接进入</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Data Authorization -->
+    <div class="ob-step" id="ob2">
+      <div class="ob-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <button onclick="obPrev(2)" style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">‹ 返回</button>
+          <div class="ob-step-ind"><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+        </div>
+        <div class="ob-hero-copy">
+          <div class="ob-title">授权读取，AI 自动整理</div>
+          <div class="ob-sub">数据仅用于生成家庭画像，不用于推荐或营销，可随时撤回。</div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="ob-safe-strip">
+          <div class="ob-safe-chip">🔐 银行级<br>数据加密</div>
+          <div class="ob-safe-chip">↩ 授权可<br>随时撤回</div>
+          <div class="ob-safe-chip">🚫 不用于<br>产品营销</div>
+        </div>
+        <div class="card"><div class="card-body">
+          <div class="card-head"><span class="card-title">读取范围说明</span></div>
+          <div class="ob-auth-row"><div style="flex:1"><div class="ob-auth-name">账户与收支</div><div class="ob-auth-use">判断现金流稳定性、月储蓄能力</div></div><span class="tag g">安全</span></div>
+          <div class="ob-auth-row"><div style="flex:1"><div class="ob-auth-name">资产与负债</div><div class="ob-auth-use">判断教育金已有准备、负债压力</div></div><span class="tag g">安全</span></div>
+          <div class="ob-auth-row"><div style="flex:1"><div class="ob-auth-name">保险信息</div><div class="ob-auth-use">识别保障缺口与重复配置</div></div><span class="tag g">安全</span></div>
+          <div class="ob-auth-row"><div style="flex:1"><div class="ob-auth-name">消费流水</div><div class="ob-auth-use">识别疑似育儿支出，自动分类</div></div><span class="tag g">安全</span></div>
+          <div class="ob-no-read">
+            <div class="ob-no-read-title">我们不会读取：</div>
+            <div class="ob-no-read-item"><span>✓</span> 密码及支付验证信息</div>
+            <div class="ob-no-read-item"><span>✓</span> 贷款申请与征信记录</div>
+            <div class="ob-no-read-item"><span>✓</span> 他行账户信息</div>
+          </div>
+        </div></div>
+        <div class="ob-btns">
+          <button class="btn p" style="width:100%;height:44px;font-size:14px" onclick="obNext(2)">授权并生成画像</button>
+          <button class="btn o" style="width:100%;height:38px;font-size:12px" onclick="obNext(2)">暂不授权，手动体验</button>
+        </div>
+        <p style="font-size:9px;color:var(--ink4);text-align:center;line-height:1.6">授权可随时撤回 · 仅用于规划分析 · 不用于产品营销</p>
+      </div>
+    </div>
+
+    <!-- Step 3: AI Scanning -->
+    <div class="ob-step" id="ob3">
+      <div class="ob-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <button onclick="obPrev(3)" style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">‹ 返回</button>
+          <div class="ob-step-ind"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+        </div>
+        <div class="ob-hero-copy">
+          <div class="ob-title">AI 正在生成您的画像</div>
+          <div class="ob-sub">正在读取近 6 个月账户数据，请稍候…</div>
+        </div>
+      </div>
+      <div class="ob-scan-body">
+        <div id="scanItems">
+          <div class="ob-scan-item"><div class="ob-scan-dot spin" id="sd0">◌</div><div class="ob-scan-label spin" id="sl0">正在识别近 6 个月现金流稳定性</div></div>
+          <div class="ob-scan-item"><div class="ob-scan-dot" id="sd1">·</div><div class="ob-scan-label" id="sl1">正在匹配家庭风险偏好</div></div>
+          <div class="ob-scan-item"><div class="ob-scan-dot" id="sd2">·</div><div class="ob-scan-label" id="sl2">正在检查已有保障结构</div></div>
+          <div class="ob-scan-item"><div class="ob-scan-dot" id="sd3">·</div><div class="ob-scan-label" id="sl3">正在识别疑似育儿支出</div></div>
+          <div class="ob-scan-item"><div class="ob-scan-dot" id="sd4">·</div><div class="ob-scan-label" id="sl4">正在生成成长财务画像</div></div>
+        </div>
+        <div class="ob-result" id="scanResult">
+          <div class="ai-lbl" style="color:var(--green)">✓ 画像生成完成</div>
+          <div style="font-size:11px;color:var(--ink2);line-height:1.6;margin-top:4px">已生成初始画像，还差 <strong style="color:var(--red)">3 个成长目标</strong>信息即可形成首版计划。</div>
+        </div>
+        <button class="btn p" id="obContinueBtn" style="width:100%;height:44px;font-size:14px;margin-top:28px;display:none" onclick="obNext(3)">继续补充目标</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Goals Supplement -->
+    <div class="ob-step" id="ob4">
+      <div class="ob-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <button onclick="obPrev(4)" style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">‹ 返回</button>
+          <div class="ob-step-ind"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div></div>
+        </div>
+        <div class="ob-hero-copy">
+          <div class="ob-title">补充成长目标</div>
+          <div class="ob-sub">只问银行数据无法判断的信息，后续可随时修改。</div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="card"><div class="card-body">
+          <div class="field-row">
+            <div class="field"><label>孩子年龄</label><input value="7 岁" data-age-input="ob"></div>
+            <div class="field"><label>所在城市</label><input value="上海"></div>
+          </div>
+          <div class="goal-head">
+            <div style="font-size:10px;color:var(--ink4)">主要成长目标</div>
+            <span class="goal-counter" data-goal-count="ob">已选 3/3</span>
+          </div>
+          <div class="goal-stage" data-goal-stage="ob">当前阶段：6-12 岁 · 小学阶段</div>
+          <div class="chips goal-chips" data-goal-group="ob">
+            <button class="chip on">小学</button>
+            <button class="chip on">课外班</button>
+            <button class="chip on">兴趣发展</button>
+            <button class="chip">教育金主计划</button>
+          </div>
+          <div style="font-size:10px;color:var(--ink4);margin:10px 0 8px">您在招行以外还有哪些？（AI 会据此调整分析范围）</div>
+          <div class="d-opts external-opts" style="grid-template-columns:1fr">
+            <button class="d-opt" data-external="policy">其他平台保单（如支付宝保险、平安、人寿等）</button>
+            <button class="d-opt" data-external="asset">其他平台资产（如基金账户、支付宝、房产等）</button>
+            <button class="d-opt on" data-external="unknown">暂不清楚</button>
+            <button class="d-opt" data-external="none">都没有</button>
+          </div>
+          <div class="external-note">具体数据后续可在首页“更新档案”补充，不影响现在生成首版计划。</div>
+        </div></div>
+        <div class="ob-btns">
+          <button class="btn p" style="width:100%;height:44px;font-size:14px" onclick="obNext(4)">生成首版计划</button>
+          <button class="btn o" style="width:100%;height:38px;font-size:12px" onclick="obNext(4)">先跳过</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: First Conclusion -->
+    <div class="ob-step" id="ob5">
+      <div class="ob-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <button onclick="obPrev(5)" style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">‹ 返回</button>
+          <div class="ob-step-ind"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div></div>
+        </div>
+        <div class="ob-hero-copy">
+          <div class="ob-title">初诊报告出炉了</div>
+          <div class="ob-sub">已为林女士家庭生成首版成长财务画像。</div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="ob-metric-grid">
+          <div class="ob-metric"><div class="ob-metric-val">68%</div><div class="ob-metric-lbl">教育金达成率</div></div>
+          <div class="ob-metric"><div class="ob-metric-val">62%</div><div class="ob-metric-lbl">保障完整度</div></div>
+          <div class="ob-metric"><div class="ob-metric-val">3笔</div><div class="ob-metric-lbl">待确认支出</div></div>
+        </div>
+        <div class="ob-insight-grid">
+          <div class="ob-insight">
+            <div class="ob-insight-lbl">现金流状态</div>
+            <div class="ob-insight-val" style="color:var(--green)">稳健 · 月结余 4,600</div>
+            <div class="ob-flow-track"><div class="ob-flow-fill"></div></div>
+          </div>
+          <div class="ob-insight">
+            <div class="ob-insight-lbl">风险偏好</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="tag b">稳健型</span><span class="tag g">长期目标</span></div>
+          </div>
+          <div class="ob-insight">
+            <div class="ob-insight-lbl">育儿支出预览</div>
+            <div class="ob-insight-val">兴趣发展 42%</div>
+            <div class="ob-mini-bars"><span style="height:34px;background:#C81432"></span><span style="height:22px;background:#1D4ED8"></span><span style="height:15px;background:#0D9368"></span><span style="height:10px;background:#B45309"></span></div>
+          </div>
+          <div class="ob-insight">
+            <div class="ob-insight-lbl">保障检查</div>
+            <div class="ob-insight-val" style="color:var(--amber)">父母寿险待补</div>
+            <div style="font-size:9px;color:var(--ink4);line-height:1.5;margin-top:5px">孩子基础保障较完整，收入中断风险需要兜底。</div>
+          </div>
+        </div>
+        <div class="ob-action-card">
+          <div class="ob-action-title">首要行动：先确认 3 笔育儿支出</div>
+          <div class="ob-action-text">确认后 AI 会重算教育储备月存额，并把可优化的 1,200 元转入专用储备账户。</div>
+        </div>
+        <div class="ai-bubble">
+          <div class="ai-lbl">AI 小招 · 首份诊断</div>
+          <div class="ai-text">林女士，您家现金流基础较稳，已具备启动教育储备月存的条件。主要缺口在父母收入保障，以及部分育儿支出分类待确认。建议先完成 3 笔支出确认，再设置每月 3,200 元转入专用储备账户。</div>
+        </div>
+        <div class="ob-btns">
+          <button class="btn p" style="width:100%;height:44px;font-size:14px" onclick="obFinish()">生成我的成长计划</button>
+          <button class="btn o" style="width:100%;height:38px;font-size:12px" onclick="obFinish()">先去首页看看</button>
+        </div>
+        <p style="font-size:9px;color:var(--ink4);text-align:center;line-height:1.6">招商银行 · 所有数据读取均需用户授权 · 规划建议非具体投资意见</p>
+      </div>
+    </div>
+
+  </div><!-- /onboarding -->
+
+  <!-- Asset Edit Overlay -->
+  <div id="assetOverlay" class="asset-overlay" style="display:none" onclick="if(event.target===this)toggleAssetEdit()">
+    <div class="asset-sheet">
+      <div class="asset-sheet-head">
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--ink)">更新家庭资产记账</div>
+          <div class="asset-step"><strong>流动资金</strong> 1/5 · 银行活期 / 支付宝 / 微信余额</div>
+        </div>
+        <button onclick="toggleAssetEdit()" style="font-size:22px;color:var(--ink4);line-height:1;padding:0 4px">×</button>
+      </div>
+      <div class="asset-items">
+        <div class="asset-item"><span style="font-size:14px">🏦</span><span class="asset-item-name">招商银行活期</span><span class="asset-item-amt">12万</span></div>
+        <div class="asset-item"><span style="font-size:14px">📱</span><span class="asset-item-name">支付宝余额宝</span><span class="asset-item-amt">6万</span></div>
+        <div class="asset-item"><span style="font-size:14px">💚</span><span class="asset-item-name">微信零钱</span><span class="asset-item-amt">7,200</span></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--ink);margin-bottom:7px">投资与备用金补充</div>
+      <div class="asset-items">
+        <div class="asset-item"><span style="font-size:14px">📈</span><span class="asset-item-name">招银理财稳健持仓</span><span class="asset-item-amt">38万</span></div>
+        <div class="asset-item"><span style="font-size:14px">🏦</span><span class="asset-item-name">定期存款</span><span class="asset-item-amt">22万</span></div>
+        <div class="asset-item"><span style="font-size:14px">🧯</span><span class="asset-item-name">应急备用金</span><span class="asset-item-amt">10万</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn p" style="flex:1" onclick="toggleAssetEdit()">保存更新</button>
+        <button class="btn o" onclick="toggleAssetEdit()">取消</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+/* ── plan data ── */
+const plans = {
+  edu:{
+    title:'小学阶段成长资金计划', tag:['a','均衡方案推荐'],
+    num:'76%', sub:'本学年成长预算覆盖率',
+    summary:'孩子 7 岁，当前重点是课外补习、兴趣培养与教育储蓄三类支出。建议先建立年度成长预算，再把可节省资金沉淀为长期教育储备。',
+    stats:[['年度预算','9.6 万'],['已安排','7.3 万'],['建议月预留','2,800 元']],
+    planTabs:[
+      {
+        name:'保守型',monthly:'2,400 元',prob:'72%',rec:false,
+        num:'72%', sub:'本学年成长预算覆盖率',
+        summary:'优先保证现金流安全，只保留已持续 6 个月以上的兴趣项目，新增课程先观察一个学期。',
+        stats:[['年度预算','8.4 万'],['已安排','6.1 万'],['建议月预留','2,400 元']],
+        prods:[
+          ['💳','#EFF6FF','成长备用金账户','按月沉淀课外班与校内杂费，优先保障确定性支出。','适合现金流安全优先的家庭'],
+          ['🏦','#ECFDF5','定期存款阶梯','3/6/12 个月分层到期，覆盖学期缴费节点。','小学阶段支出节点较明确'],
+          ['📋','#FFF7ED','兴趣班续费提醒','只跟踪已确认项目，避免临时报班挤占预算。','减少冲动型教育支出']
+        ]
+      },
+      {
+        name:'均衡型',monthly:'2,800 元',prob:'82%',rec:true,
+        num:'76%', sub:'本学年成长预算覆盖率',
+        summary:'保留钢琴等长期兴趣项目，给课外补习和成长体验设置年度上限，并每月沉淀 800 元长期教育储备。',
+        stats:[['年度预算','9.6 万'],['已安排','7.3 万'],['建议月预留','2,800 元']],
+        prods:[
+          ['💰','#EFF6FF','成长资金账户','区分课外补习、兴趣培养、教育储蓄三类预算。','孩子 7 岁，适合先做年度预算管理'],
+          ['📈','#ECFDF5','招银理财 R2 稳健','承接 6 个月以上不用的教育储备资金。','匹配稳健型风险偏好'],
+          ['🎹','#FFF7ED','兴趣项目年度上限','钢琴保留，短期体验课设置预警线。','兴趣培养支出连续 3 个月偏高']
+        ]
+      },
+      {
+        name:'进取型',monthly:'3,400 元',prob:'88%',rec:false,
+        num:'88%', sub:'本学年成长预算覆盖率',
+        summary:'在不影响基础现金流的前提下，提高长期教育储备比例，并为 12 岁后的升学与留学考量提前留出弹性。',
+        stats:[['年度预算','10.8 万'],['已安排','8.5 万'],['建议月预留','3,400 元']],
+        prods:[
+          ['🌐','#FFF7ED','长期教育储备组合','小比例宽基定投，面向 5 年以上阶段性目标。','可承受一定净值波动'],
+          ['📚','#EFF6FF','升学规划预算池','为小升初、竞赛与游学保留弹性额度。','提前覆盖下一阶段支出不确定性'],
+          ['🔄','#ECFDF5','支出回流计划','将每月可优化的 1,200 元转入长期储备。','把焦虑型支出转化为确定储备']
+        ]
+      },
+    ],
+    prods:[
+      ['💰','#EFF6FF','成长资金账户','区分课外补习、兴趣培养、教育储蓄三类预算。','孩子 7 岁，适合先做年度预算管理'],
+      ['📈','#ECFDF5','招银理财 R2 稳健','承接 6 个月以上不用的教育储备资金。','匹配稳健型风险偏好'],
+      ['🎹','#FFF7ED','兴趣项目年度上限','钢琴保留，短期体验课设置预警线。','兴趣培养支出连续 3 个月偏高'],
+    ],
+    handoff:{icon:'🛡️',title:'成长资金计划需要保障兜底 → 查看保障地图',sub:'父母收入中断将直接影响持续缴费能力',plan:'risk'}
+  },
+  risk:{
+    title:'亲子风险保障地图', tag:['r','综合风险 58% · 中高'],
+    num:'58%', sub:'家庭综合风险水平',
+    summary:'当前风险主要集中在父母收入中断和教育金持续缴费能力。孩子医疗意外风险较低，但家庭保障仍需优先兜住收入来源。',
+    stats:[['父母收入风险','72% 高'],['教育金中断风险','58% 中'],['孩子医疗意外风险','22% 低']],
+    radar:[
+      {label:'父母收入中断',pct:72,color:'#C81432',status:'72% 高',sc:'r'},
+      {label:'父母医疗重疾',pct:48,color:'#B45309',status:'48% 中',sc:'a'},
+      {label:'孩子医疗意外',pct:22,color:'#0D9368',status:'22% 低',sc:'g'},
+      {label:'教育金中断',pct:58,color:'#B45309',status:'58% 中',sc:'a'},
+      {label:'现金流波动',pct:25,color:'#1D4ED8',status:'25% 低',sc:'b'},
+    ],
+    prods:[
+      ['🛡️','#FFF0F3','珍爱宝贝教育年金险','100 种重疾 + 豁免保费，确保教育金计划不中断。','父母保障缺口识别后的首要补齐项'],
+      ['🏥','#ECFDF5','醇享人生高端医疗险','父母神州计划 300 万保额，直付三甲医院。','基于父母医疗重疾风险处于中位区间'],
+      ['💼','#EFF6FF','人工顾问方案解读','高决策保险产品接入专业顾问复核。','保险配置决策复杂，建议顾问介入'],
+    ],
+    handoff:{icon:'📋',title:'查看数据授权管理 → 确认保障数据来源',sub:'授权状态可随时查看或撤回，保障地图基于已授权数据生成',page:'profile'}
+  },
+  spend:{
+    title:'成长支出结论', tag:['r','AI 分析结论'],
+    num:'42%', sub:'兴趣发展占育儿支出比',
+    summary:'本月兴趣发展支出占育儿支出 42%，高于建议区间（25–30%）。建议保留长期课程，暂停新增体验课。',
+    stats:[['育儿支出','8,200 元'],['可优化金额','1,200 元'],['大学预算影响','−9%']],
+    prods:[
+      ['📅','#FFF7ED','年度育儿预算设置','为兴趣、培训、体验分别设置年度上限与预警线。','兴趣发展支出连续 3 个月增长'],
+      ['🔄','#ECFDF5','教育金回流计划','将优化节省的 1,200 元自动转入教育金账户。','将焦虑支出转化为教育金储备'],
+      ['👨‍👩‍👧','#EFF6FF','亲子共决策任务','让孩子参与大额兴趣消费的取舍决定。','孩子 7 岁，适合开始预算共决策练习'],
+    ],
+    handoff:{icon:'📈',title:'回流完成，重新看教育金达成率',sub:'支出优化后大学预算达成率预计提升至 77%',plan:'edu'}
+  }
+};
+
+function buildRadar(items){
+  const cx=80,cy=80,r=68,n=items.length;
+  const angle=i=>(Math.PI*2/n)*i-Math.PI/2;
+  const pt=(i,pct)=>{const a=angle(i),rr=r*(pct/100);return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)]};
+  let s='';
+  [.25,.5,.75,1].forEach(f=>{
+    const pts=items.map((_,i)=>{const a=angle(i);return`${cx+r*f*Math.cos(a)},${cy+r*f*Math.sin(a)}`});
+    s+=`<polygon points="${pts.join(' ')}" fill="none" stroke="#E4E7EE" stroke-width="1"/>`;
+  });
+  items.forEach((_,i)=>{const a=angle(i);s+=`<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="#E4E7EE" stroke-width="1"/>`});
+  const dpts=items.map((_,i)=>pt(i,_.pct).join(','));
+  s+=`<polygon points="${dpts.join(' ')}" fill="rgba(200,20,50,.12)" stroke="#C81432" stroke-width="1.5"/>`;
+  items.forEach((item,i)=>{const[x,y]=pt(i,item.pct);s+=`<circle cx="${x}" cy="${y}" r="4" fill="${item.color}" stroke="#fff" stroke-width="1.5"/>`});
+  return s;
+}
+
+let activePlanVariant='均衡型';
+
+function renderPlan(key, variantName){
+  const p=plans[key];
+  const variant=p.planTabs?.find(t=>t.name===(variantName||activePlanVariant)) || p.planTabs?.find(t=>t.rec) || p.planTabs?.[0];
+  if(p.planTabs&&variant) activePlanVariant=variant.name;
+  const display={
+    num:variant?.num||p.num,
+    sub:variant?.sub||p.sub,
+    summary:variant?.summary||p.summary,
+    stats:variant?.stats||p.stats,
+    prods:variant?.prods||p.prods
+  };
+
+  let planTabsHtml='';
+  if(p.planTabs){
+    planTabsHtml=`
+    <div class="plan-tabs">
+      ${p.planTabs.map(t=>`
+        <div class="ptab${t.name===activePlanVariant?' on':''}" data-variant="${t.name}">
+          <div class="ptab-name">${t.name}${t.rec?' ✦':''}</div>
+          <div class="ptab-amount">${t.monthly}/月</div>
+          <div class="ptab-prob">${t.prob}</div>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  let radarHtml='';
+  if(p.radar){
+    radarHtml=`
+    <div class="card" style="margin-top:10px">
+      <div class="card-body">
+        <div class="card-head"><span class="card-title">家庭风险雷达</span><span class="tag r">最高 72% · 高风险</span></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg width="160" height="160" viewBox="-10 -10 180 180" style="flex-shrink:0">${buildRadar(p.radar)}</svg>
+          <div class="radar-legend">
+            ${p.radar.map(r=>`
+              <div class="radar-leg-item">
+                <div class="radar-leg-dot" style="background:${r.color}"></div>
+                <span style="font-size:10px;color:var(--ink3);width:92px;flex-shrink:0">${r.label}</span>
+                <span class="radar-leg-status tag ${r.sc}">${r.status}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* handoff CTA */
+  const hf=p.handoff;
+  const hfAttr=hf.plan?`data-plan="${hf.plan}"`:hf.page?`data-go="${hf.page}"`:'';
+  const handoffHtml=`
+    <div class="handoff" ${hfAttr} style="margin-top:10px">
+      <div class="handoff-icon">${hf.icon}</div>
+      <div class="handoff-info">
+        <div class="handoff-title">${hf.title}</div>
+        <div class="handoff-sub">${hf.sub}</div>
+      </div>
+      <div class="handoff-arrow">›</div>
+    </div>`;
+
+  document.getElementById('plan-detail').innerHTML=`
+    <div class="card">
+      <div class="card-body">
+        <div class="card-head"><span class="card-title">${p.title}</span><span class="tag ${p.tag[0]}">${p.tag[1]}</span></div>
+        <div class="bnum">${display.num}</div>
+        <div class="bnum-sub">${display.sub}</div>
+        <p style="font-size:11px;color:var(--ink2);line-height:1.65;margin-bottom:8px">${display.summary}</p>
+        <div class="stats">${display.stats.map(([l,v])=>`<div class="stat"><div class="stat-l">${l}</div><div class="stat-v">${v}</div></div>`).join('')}</div>
+        ${planTabsHtml}
+      </div>
+    </div>
+    ${radarHtml}
+    <div class="card" style="margin-top:10px">
+      <div class="card-body">
+        <div class="card-head"><span class="card-title">对应推荐</span><span class="tag n">规划带推荐</span></div>
+        ${display.prods.map(([ico,bg,name,desc,reason])=>`
+          <div class="prod">
+            <div class="prod-icon" style="background:${bg}">${ico}</div>
+            <div class="prod-info">
+              <div class="prod-name">${name}</div>
+              <div class="prod-desc">${desc}</div>
+              <div class="prod-reason">✦ ${reason}</div>
+            </div>
+            <button class="prod-btn">了解</button>
+          </div>`).join('')}
+        <p class="fnote">推荐结果基于当前画像生成，具体产品需满足风险测评和适当性规则，以正式合同条款为准。</p>
+      </div>
+    </div>
+    ${handoffHtml}`;
+}
+
+/* ── nav ── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.page===id));
+  document.getElementById('screen').scrollTo({top:0,behavior:'instant'});
+  if(id==='wealth') renderPlan(document.querySelector('.ppill.on')?.dataset.plan||'edu');
+}
+
+document.addEventListener('click',e=>{
+  const navBtn=e.target.closest('[data-page]');
+  if(navBtn){showPage(navBtn.dataset.page);return}
+
+  const go=e.target.closest('[data-go]');
+  if(go){
+    if(go.dataset.go==='profile'){toggleProfileEdit();return}
+    const profileOverlay=document.getElementById('profileOverlay');
+    if(profileOverlay&&profileOverlay.style.display!=='none') profileOverlay.style.display='none';
+    const timelineOverlay=document.getElementById('timelineOverlay');
+    if(timelineOverlay&&timelineOverlay.style.display!=='none') timelineOverlay.style.display='none';
+    showPage(go.dataset.go);
+    return;
+  }
+
+  const pp=e.target.closest('.ppill[data-plan]');
+  if(pp){
+    document.querySelectorAll('.ppill').forEach(p=>p.classList.remove('on'));
+    pp.classList.add('on');
+    renderPlan(pp.dataset.plan);
+    return;
+  }
+
+  const variant=e.target.closest('.ptab[data-variant]');
+  if(variant){
+    renderPlan(document.querySelector('.ppill.on')?.dataset.plan||'edu',variant.dataset.variant);
+    return;
+  }
+
+  /* handoff that switches plan tab */
+  const hf=e.target.closest('[data-plan]');
+  if(hf&&!hf.classList.contains('ppill')){
+    showPage('wealth');
+    const key=hf.dataset.plan;
+    document.querySelectorAll('.ppill').forEach(p=>p.classList.toggle('on',p.dataset.plan===key));
+    renderPlan(key);
+    return;
+  }
+
+  const art=e.target.closest('.article');
+  if(art&&!e.target.closest('button')){art.classList.toggle('open')}
+});
+
+const ageGoalSlices=[
+  {min:0,max:3,stage:'0-3 岁 · 托育期',goals:['日常养育','托育费用','儿童医疗','早期启蒙']},
+  {min:3,max:6,stage:'3-6 岁 · 奠基期',goals:['学前教育','兴趣启蒙','儿童医疗','教育储蓄']},
+  {min:6,max:12,stage:'6-12 岁 · 成长期',goals:['课外补习','兴趣培养','教育储蓄','升学规划','留学考量']},
+  {min:12,max:18.1,stage:'12-18 岁 · 冲刺期',goals:['备考费用','留学储备','大学预算','技能培训','海外游学']}
+];
+
+function parseAge(val){
+  const m=String(val||'').match(/\d+(\.\d+)?/);
+  return m?Number(m[0]):7;
+}
+
+function getAgeGoalSlice(age){
+  return ageGoalSlices.find(s=>age>=s.min&&age<s.max)||ageGoalSlices[2];
+}
+
+function renderGoalsForAge(key, ageValue){
+  const group=document.querySelector(`[data-goal-group="${key}"]`);
+  if(!group) return;
+  const slice=getAgeGoalSlice(parseAge(ageValue));
+  group.innerHTML=slice.goals.map(goal=>`<button class="chip">${goal}</button>`).join('');
+  const stage=document.querySelector(`[data-goal-stage="${key}"]`);
+  if(stage) stage.textContent=`当前阶段：${slice.stage}`;
+  updateGoalChips(group);
+}
+
+function updateGoalChips(group){
+  const chips=[...group.querySelectorAll('.chip')];
+  const selected=chips.filter(c=>c.classList.contains('on')).length;
+  const key=group.dataset.goalGroup;
+  const counter=document.querySelector(`[data-goal-count="${key}"]`);
+  if(counter){
+    counter.textContent=`已选 ${selected}/3`;
+    counter.classList.toggle('full',selected>=3);
+  }
+  chips.forEach(chip=>{
+    const locked=selected>=3&&!chip.classList.contains('on');
+    chip.classList.toggle('locked',locked);
+    chip.setAttribute('aria-disabled',locked?'true':'false');
+  });
+}
+
+document.querySelectorAll('.goal-chips').forEach(group=>{
+  updateGoalChips(group);
+  group.addEventListener('click',e=>{
+    const chip=e.target.closest('.chip');
+    if(!chip||chip.classList.contains('locked')) return;
+    chip.classList.toggle('on');
+    updateGoalChips(group);
+  });
+});
+
+document.querySelectorAll('[data-age-input]').forEach(input=>{
+  renderGoalsForAge(input.dataset.ageInput,input.value);
+  input.addEventListener('input',()=>renderGoalsForAge(input.dataset.ageInput,input.value));
+  input.addEventListener('change',()=>renderGoalsForAge(input.dataset.ageInput,input.value));
+});
+
+document.querySelectorAll('.chip').forEach(el=>{
+  if(!el.closest('.goal-chips')) el.addEventListener('click',()=>el.classList.toggle('on'));
+});
+
+document.querySelectorAll('.switch').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    btn.classList.toggle('off');
+    btn.setAttribute('aria-label',btn.getAttribute('aria-label').replace(btn.classList.contains('off')?'已授权':'已撤回',btn.classList.contains('off')?'已撤回':'已授权'));
+  });
+});
+
+document.querySelectorAll('.home-timeline').forEach(el=>{
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      toggleTimelineDetail();
+    }
+  });
+});
+
+document.querySelectorAll('.d-opt').forEach(el=>el.addEventListener('click',()=>{
+  const group=el.closest('.d-opts');
+  if(group?.classList.contains('external-opts')){
+    const type=el.dataset.external;
+    if(type==='none'||type==='unknown'){
+      group.querySelectorAll('.d-opt').forEach(btn=>btn.classList.remove('on'));
+      el.classList.add('on');
+    }else{
+      group.querySelectorAll('[data-external="none"],[data-external="unknown"]').forEach(btn=>btn.classList.remove('on'));
+      el.classList.toggle('on');
+    }
+    return;
+  }
+  if(group){
+    group.querySelectorAll('.d-opt').forEach(btn=>btn.classList.remove('on'));
+  }
+  el.classList.add('on');
+  if(el.dataset.decision){
+    const feedback=document.getElementById('decisionFeedback');
+    const copy={
+      '体验优先':'AI 小招：您更看重即时体验，我会提高体验类预算弹性，但同步提醒教育金目标被挤占的幅度。',
+      '共决策':'AI 小招：您倾向于“共决策”，我会在方案里保留孩子参与预算取舍的任务，同时控制新增体验类支出。',
+      '预算纪律':'AI 小招：您更重视预算纪律，我会把大额体验消费放入下个周期评估，并优先守住教育金月储蓄。',
+      '支出置换':'AI 小招：您倾向于先置换再报名，我会帮您找出可暂停项目，把新增支出控制在年度上限内。'
+    };
+    if(feedback){
+      feedback.textContent=copy[el.dataset.decision];
+      feedback.classList.add('on');
+    }
+  }
+}));
+
+/* ── onboarding ── */
+let scanTimer=null;
+function obShow(n){
+  for(let i=1;i<=5;i++){document.getElementById('ob'+i).classList.toggle('on',i===n)}
+  if(n===3) startScan();
+}
+function obNext(cur){obShow(cur+1)}
+function obPrev(cur){obShow(cur-1)}
+function obSkip(){obFinish()}
+function obFinish(){
+  document.getElementById('onboarding').style.display='none';
+  showPage('home');
+}
+function startScan(){
+  const labels=['正在识别近 6 个月现金流稳定性','正在匹配家庭风险偏好','正在检查已有保障结构','正在识别疑似育儿支出','正在生成成长财务画像'];
+  let step=0;
+  clearInterval(scanTimer);
+  /* reset */
+  for(let i=0;i<5;i++){
+    document.getElementById('sd'+i).className='ob-scan-dot';
+    document.getElementById('sd'+i).textContent='·';
+    document.getElementById('sl'+i).className='ob-scan-label';
+  }
+  document.getElementById('scanResult').style.display='none';
+  document.getElementById('obContinueBtn').style.display='none';
+  /* activate first */
+  document.getElementById('sd0').className='ob-scan-dot spin';
+  document.getElementById('sd0').textContent='◌';
+  document.getElementById('sl0').className='ob-scan-label spin';
+  scanTimer=setInterval(()=>{
+    /* mark current done */
+    document.getElementById('sd'+step).className='ob-scan-dot done';
+    document.getElementById('sd'+step).textContent='✓';
+    document.getElementById('sl'+step).className='ob-scan-label done';
+    step++;
+    if(step<5){
+      document.getElementById('sd'+step).className='ob-scan-dot spin';
+      document.getElementById('sd'+step).textContent='◌';
+      document.getElementById('sl'+step).className='ob-scan-label spin';
+    } else {
+      clearInterval(scanTimer);
+      document.getElementById('scanResult').style.display='block';
+      document.getElementById('obContinueBtn').style.display='flex';
+    }
+  },700);
+}
+
+/* ── asset overlay ── */
+function toggleAssetEdit(){
+  const ol=document.getElementById('assetOverlay');
+  ol.style.display=ol.style.display==='none'?'flex':'none';
+}
+
+function toggleProfileEdit(){
+  const ol=document.getElementById('profileOverlay');
+  ol.style.display=ol.style.display==='none'?'flex':'none';
+}
+
+function toggleTimelineDetail(){
+  const ol=document.getElementById('timelineOverlay');
+  ol.style.display=ol.style.display==='none'?'flex':'none';
+}
+
+/* ── pending confirmations ── */
+let pendingLeft=3;
+function confirmPend(i){
+  const row=document.getElementById(`pend-${i}`);
+  row.style.opacity='0.35';row.style.pointerEvents='none';
+  const btn=row.querySelector('.pend-confirm');btn.textContent='✓ 已确认';
+  pendingLeft--;
+  const dot=document.getElementById('lifeDot');
+  if(pendingLeft>0){dot.textContent=pendingLeft}else{dot.style.display='none'}
+  const badge=document.getElementById('pendingCount');
+  badge.textContent=pendingLeft>0?`${pendingLeft} 条待处理`:'全部已确认';
+  badge.className=pendingLeft>0?'tag a':'tag g';
+  const spendHandoff=document.getElementById('spendHandoff');
+  if(pendingLeft===0&&spendHandoff){spendHandoff.style.display='flex'}
+}
+
+/* ── init ── */
+renderPlan('edu');
+</script>
+</body>
+</html>
